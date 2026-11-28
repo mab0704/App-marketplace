@@ -1,0 +1,5 @@
+# Proteção extra caso app/ e bin/ fiquem dentro da pasta pública.
+Options -Indexes
+<FilesMatch "^(config\.php|config\.sample\.php|.*\.sql)$">
+  Require all denied
+</FilesMatch>

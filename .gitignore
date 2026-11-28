@@ -7,3 +7,4 @@ ios/
 *.keystore
 *.p12
 *.mobileprovision
+web/app/config.php
