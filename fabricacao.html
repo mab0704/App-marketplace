@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#eef0f6" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#07070d" media="(prefers-color-scheme: dark)" />
+  <title>Custo de fabricação</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .lines { display: grid; gap: 10px; }
+    .line { background: var(--surface-2); border-radius: 16px; padding: 12px; display: grid; gap: 10px; border: 1px solid var(--line); }
+    .line-top { display: flex; gap: 8px; align-items: center; }
+    .line-top select { flex: 1; min-width: 0; }
+    .line-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+    .line-del { border: 0; background: var(--bad-soft); color: var(--bad); border-radius: 12px; width: 40px; height: 40px; font-size: 18px; cursor: pointer; flex-shrink: 0; }
+    .sel, .txt { width: 100%; min-width: 0; border: 1px solid var(--field-line); background: var(--field); color: var(--text); font: inherit; font-size: 16px; padding: 12px 12px; border-radius: 14px; outline: none; -webkit-appearance: none; appearance: none; }
+    .sel:focus, .txt:focus { border-color: var(--accent); }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+    .btn-row button { flex: 1; min-width: 140px; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .tbl td { padding: 10px 6px; border-top: 1px solid var(--line); }
+    .tbl td:last-child { text-align: right; font-weight: 650; }
+    .tbl tr.sub td { color: var(--muted); }
+    .price-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .price-grid .tile strong { font-size: 22px; }
+    .warn-box { background: var(--warn-soft); color: var(--warn); border-radius: 14px; padding: 12px 14px; font-size: 14px; }
+    .nav-link { font-size: 14px; color: var(--accent); font-weight: 650; text-decoration: none; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    @media (max-width: 340px) { .line-grid, .price-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="screen is-active" style="display:block">
+      <header class="head">
+        <div>
+          <a class="nav-link" href="index.html">← Calculadora</a>
+          <h1 style="margin-top:6px">Fabricação</h1>
+        </div>
+      </header>
+
+      <!-- 1. Valores base -->
+      <div class="section-head"><span class="num">1</span><h2>Valores base</h2></div>
+      <div class="group">
+        <label class="row field"><span>Valor da hora de trabalho</span><div class="inp"><em>R$</em><input id="cfg-hora" type="number" inputmode="decimal" step="0.01" placeholder="0,00" /></div></label>
+        <label class="row field"><span>Custos indiretos</span><div class="inp"><input id="cfg-indiretos" type="number" inputmode="decimal" step="0.1" placeholder="0" /><em>%</em></div></label>
+        <label class="row field"><span>Comissão Mercado Livre</span><div class="inp"><input id="cfg-comissao" type="number" inputmode="decimal" step="0.01" placeholder="Confira" /><em>%</em></div></label>
+        <label class="row field"><span>Taxa fixa por venda</span><div class="inp"><em>R$</em><input id="cfg-taxa" type="number" inputmode="decimal" step="0.01" placeholder="0,00" /></div></label>
+        <label class="row field"><span>Imposto sobre a venda</span><div class="inp"><input id="cfg-imposto" type="number" inputmode="decimal" step="0.01" placeholder="0" /><em>%</em></div></label>
+        <label class="row field"><span>ADS (ACOS) no marketplace</span><div class="inp"><input id="cfg-acos" type="number" inputmode="decimal" step="0.01" placeholder="0" /><em>%</em></div></label>
+        <label class="row field"><span>Margem mínima</span><div class="inp"><input id="cfg-margem" type="number" inputmode="decimal" step="0.1" placeholder="20" /><em>%</em></div></label>
+      </div>
+      <p class="hint">Indiretos são energia, gás, disco, consumíveis e rateio de aluguel, em percentual sobre material e mão de obra.</p>
+
+      <!-- 2. Insumos -->
+      <div class="section-head"><span class="num">2</span><h2>Insumos</h2></div>
+      <div class="card" style="display:grid;gap:10px">
+        <input id="ins-nome" class="txt" type="text" placeholder="Nome, ex.: Tubo 20x20 parede 2 mm" maxlength="80" />
+        <div class="line-grid">
+          <select id="ins-unidade" class="sel"><option value="m">metro (m)</option><option value="m2">m²</option><option value="kg">kg</option><option value="un">unidade</option><option value="chapa">chapa</option><option value="barra">barra 6 m</option><option value="l">litro</option></select>
+          <input id="ins-preco" class="txt" type="number" inputmode="decimal" step="0.01" placeholder="Preço por unidade" />
+        </div>
+        <button id="ins-add" class="btn-primary small" type="button">Adicionar insumo</button>
+      </div>
+      <ul class="group" id="lista-insumos" style="margin-top:10px"></ul>
+
+      <!-- 3. Produto -->
+      <div class="section-head"><span class="num">3</span><h2>Produto</h2></div>
+      <div class="card" style="display:grid;gap:12px">
+        <select id="prod-sel" class="sel"></select>
+        <input id="prod-nome" class="txt" type="text" placeholder="Nome do produto" maxlength="90" />
+        <div class="line-grid">
+          <label class="fld"><span>Largura (m)</span><input id="medida-L" class="txt" type="number" inputmode="decimal" step="0.01" placeholder="0" /></label>
+          <label class="fld"><span>Altura (m)</span><input id="medida-A" class="txt" type="number" inputmode="decimal" step="0.01" placeholder="0" /></label>
+        </div>
+        <label class="fld"><span>Horas de trabalho (fórmula)</span><input id="prod-horas" class="txt" type="text" placeholder="Ex.: L*A*1.5" /></label>
+        <p class="hint">Use L para largura e A para altura. Ex.: 2*L + 4*A.</p>
+        <div class="lines" id="linhas"></div>
+        <button id="linha-add" class="chip-btn" type="button">+ Adicionar insumo ao produto</button>
+        <div class="btn-row">
+          <button id="prod-salvar" class="btn-primary small" type="button">Salvar produto</button>
+          <button id="prod-excluir" class="chip-btn" type="button">Excluir</button>
+        </div>
+      </div>
+
+      <!-- 4. Resultado -->
+      <div class="section-head"><span class="num">=</span><h2>Resultado</h2></div>
+      <div id="avisos"></div>
+      <div class="hero">
+        <div class="hero-top"><span class="hero-label">Custo de fabricação</span><span class="chip" id="res-horas">0 h</span></div>
+        <div class="hero-value"><strong id="res-total">R$ 0,00</strong></div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <table class="tbl" id="tbl-custos"></table>
+      </div>
+
+      <div class="section-head"><span class="num">$</span><h2>Preço mínimo por canal</h2></div>
+      <div class="price-grid">
+        <div class="tile"><span class="eyebrow">Revenda</span><strong id="p-revenda">R$ 0,00</strong><span class="muted">Sem comissão, com imposto e margem mínima</span></div>
+        <div class="tile"><span class="eyebrow">Marketplace</span><strong id="p-market">R$ 0,00</strong><span class="muted">Com comissão, taxa fixa e ADS</span></div>
+      </div>
+      <p class="footnote">Preço mínimo é o menor valor que mantém a margem mínima. Arredonde para cima no preço final.</p>
+    </section>
+  </div>
+
+  <script src="src/calc.js"></script>
+  <script src="src/fabricacao.js"></script>
+  <script src="src/fabricacao-app.js"></script>
+</body>
+</html>
