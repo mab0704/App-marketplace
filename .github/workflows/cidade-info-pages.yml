@@ -1,0 +1,53 @@
+name: Cidade por CEP (GitHub Pages)
+
+on:
+  push:
+    branches: [claude/great-pascal-mboapi]
+    paths:
+      - 'cidade-info/**'
+      - '.github/workflows/cidade-info-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-cidade-info
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cidade-info
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cidade-info/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: Exportar site web
+        run: npx expo export --platform web --output-dir dist
+        env:
+          CI: '1'
+      - name: Arquivo .nojekyll (mantém a pasta _expo)
+        run: touch dist/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: cidade-info/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

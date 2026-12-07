@@ -21,14 +21,24 @@
       "package": "com.bemchicdecor.cidadeporcep"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "static",
+      "name": "Cidade por CEP",
+      "shortName": "Cidade CEP",
+      "description": "Dados da cidade por CEP ou endereço",
+      "backgroundColor": "#F7F2EC",
+      "themeColor": "#8A3B24",
+      "display": "standalone",
+      "orientation": "portrait"
     },
     "scheme": "cidadeporcep",
     "plugins": [
       "expo-router"
     ],
     "experiments": {
-      "typedRoutes": false
+      "typedRoutes": false,
+      "baseUrl": "/App-marketplace"
     }
   }
 }
